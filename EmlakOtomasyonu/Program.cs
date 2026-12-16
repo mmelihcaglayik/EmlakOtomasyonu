@@ -1,17 +1,59 @@
-﻿namespace EmlakOtomasyonu
+﻿using DevExpress.LookAndFeel;
+using DevExpress.XtraEditors;
+using EmlakOtomasyonu.DataAccess;
+
+namespace EmlakOtomasyonu
 {
     internal static class Program
     {
         /// <summary>
-        ///  The main entry point for the application.
+        /// Uygulamanın ana giriş noktası.
         /// </summary>
         [STAThread]
         static void Main()
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
+
+            ApplyModernTheme();
+            InitializeDatabase();
+
             Application.Run(new Form1());
+        }
+
+        private static void ApplyModernTheme()
+        {
+            try
+            {
+                WindowsFormsSettings.LoadApplicationSettings();
+                UserLookAndFeel.Default.SetSkinStyle(SkinStyle.WXI);
+            }
+            catch
+            {
+                try
+                {
+                    UserLookAndFeel.Default.SetSkinStyle("The Bezier");
+                }
+                catch
+                {
+                    // Tema yüklenemezse varsayılan tema ile devam et.
+                }
+            }
+        }
+
+        private static void InitializeDatabase()
+        {
+            try
+            {
+                DbInitializer.Initialize();
+            }
+            catch (Exception ex)
+            {
+                XtraMessageBox.Show(
+                    $"Veritabanı başlatılırken bir hata oluştu:\n{ex.Message}",
+                    "Veritabanı Hatası",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
     }
 }
